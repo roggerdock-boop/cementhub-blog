@@ -1,0 +1,26 @@
+{
+  "overview": "A professional, SEO-optimized knowledge-sharing blog for cement industry engineers and plant operators. Features article publishing with rich content, category filters, full-text search, and a protected admin editor — all focused on educating and informing the cement community.",
+  "features": [
+    "Homepage with latest and popular articles",
+    "5 industry categories: Raw Mill, Cement Mill, Kiln, AFR, Energy Optimization",
+    "Full-text search with real-time suggestions",
+    "Category and sort filters with URL persistence",
+    "Article detail pages with table of contents and related articles",
+    "Protected admin editor with rich text and image upload",
+    "Tools section with placeholder calculator cards",
+    "SEO meta tags and semantic HTML on every page",
+    "Responsive mobile-first design",
+    "Dark/light mode toggle"
+  ],
+  "category": "blog",
+  "tags": [
+    "cement",
+    "blog",
+    "engineering",
+    "knowledge-platform",
+    "seo",
+    "admin-editor",
+    "industry"
+  ],
+  "last_updated": "2026-04-22T22:24:48.298Z"
+}
