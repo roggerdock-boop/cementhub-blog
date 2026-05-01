@@ -7,10 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18' # Ya jo bhi version aap use kar rahe hain
+
       - name: Install and Build
         run: |
           npm install
           npm run build
+
       - name: Deploy to Branch
         uses: peaceiris/actions-gh-pages@v3
         with:
