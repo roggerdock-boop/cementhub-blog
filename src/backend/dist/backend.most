@@ -44,6 +44,8 @@ actor {
       var adminAssigned : Bool;
       userRoles : Map__605269027<Principal, UserRole__1073662873>
     };
+  stable adminPasswordHash : {var value : Text};
+  stable adminUsername : {var value : Text};
   stable articles :
     {
       var blockIndex : Nat__490723111;
@@ -56,5 +58,8 @@ actor {
         Node__46230540<ArticleId__678690314, ArticleInternal__990062961>;
       var size : Nat__490723111
     };
-  stable nextArticleId : {var value : Nat}
+  stable nextArticleId : {var value : Nat};
+  stable sessions :
+    {var root : Node__46230540<Text, Bool>; var size : Nat__490723111};
+  stable var sessionsEntries : [(Text, Bool)]
 };

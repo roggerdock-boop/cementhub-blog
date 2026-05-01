@@ -123,16 +123,27 @@ export const idlService = IDL.Service({
     ),
   '_immutableObjectStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
   '_initializeAccessControl' : IDL.Func([], [], []),
+  'adminLogin' : IDL.Func(
+      [IDL.Text, IDL.Text],
+      [IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text })],
+      [],
+    ),
+  'adminLogout' : IDL.Func([IDL.Text], [], []),
+  'adminVerifyToken' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
-  'createArticle' : IDL.Func([CreateArticleInput], [ArticleId], []),
-  'deleteArticle' : IDL.Func([ArticleId], [], []),
+  'createArticle' : IDL.Func(
+      [IDL.Opt(IDL.Text), CreateArticleInput],
+      [ArticleId],
+      [],
+    ),
+  'deleteArticle' : IDL.Func([IDL.Opt(IDL.Text), ArticleId], [], []),
   'getArticle' : IDL.Func([ArticleId], [IDL.Opt(Article)], ['query']),
   'getArticleBySlug' : IDL.Func([IDL.Text], [IDL.Opt(Article)], ['query']),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
   'getLatestArticles' : IDL.Func([IDL.Nat], [IDL.Vec(Article)], ['query']),
   'getPopularArticles' : IDL.Func([IDL.Nat], [IDL.Vec(Article)], ['query']),
   'incrementViewCount' : IDL.Func([ArticleId], [], []),
-  'isAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+  'isAdmin' : IDL.Func([IDL.Opt(IDL.Text)], [IDL.Bool], ['query']),
   'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
   'listArticles' : IDL.Func(
       [ListArticlesFilter],
@@ -140,7 +151,7 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'searchArticles' : IDL.Func([IDL.Text], [IDL.Vec(Article)], ['query']),
-  'updateArticle' : IDL.Func([UpdateArticleInput], [], []),
+  'updateArticle' : IDL.Func([IDL.Opt(IDL.Text), UpdateArticleInput], [], []),
 });
 
 export const idlInitArgs = [];
@@ -258,16 +269,27 @@ export const idlFactory = ({ IDL }) => {
       ),
     '_immutableObjectStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
     '_initializeAccessControl' : IDL.Func([], [], []),
+    'adminLogin' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text })],
+        [],
+      ),
+    'adminLogout' : IDL.Func([IDL.Text], [], []),
+    'adminVerifyToken' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
-    'createArticle' : IDL.Func([CreateArticleInput], [ArticleId], []),
-    'deleteArticle' : IDL.Func([ArticleId], [], []),
+    'createArticle' : IDL.Func(
+        [IDL.Opt(IDL.Text), CreateArticleInput],
+        [ArticleId],
+        [],
+      ),
+    'deleteArticle' : IDL.Func([IDL.Opt(IDL.Text), ArticleId], [], []),
     'getArticle' : IDL.Func([ArticleId], [IDL.Opt(Article)], ['query']),
     'getArticleBySlug' : IDL.Func([IDL.Text], [IDL.Opt(Article)], ['query']),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
     'getLatestArticles' : IDL.Func([IDL.Nat], [IDL.Vec(Article)], ['query']),
     'getPopularArticles' : IDL.Func([IDL.Nat], [IDL.Vec(Article)], ['query']),
     'incrementViewCount' : IDL.Func([ArticleId], [], []),
-    'isAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+    'isAdmin' : IDL.Func([IDL.Opt(IDL.Text)], [IDL.Bool], ['query']),
     'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
     'listArticles' : IDL.Func(
         [ListArticlesFilter],
@@ -275,7 +297,7 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'searchArticles' : IDL.Func([IDL.Text], [IDL.Vec(Article)], ['query']),
-    'updateArticle' : IDL.Func([UpdateArticleInput], [], []),
+    'updateArticle' : IDL.Func([IDL.Opt(IDL.Text), UpdateArticleInput], [], []),
   });
 };
 

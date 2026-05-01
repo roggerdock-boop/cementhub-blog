@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateArticle, useUpdateArticle } from "@/hooks/useAdmin";
 import { useIsAdmin } from "@/hooks/useAdmin";
 import { useArticle } from "@/hooks/useArticles";
+import { clearStoredToken } from "@/hooks/useAuth";
 import {
   ArticleStatus,
   CATEGORY_LABELS,
@@ -208,8 +209,16 @@ export default function AdminEditorPage() {
         toast.success("Article created successfully.");
         navigate({ to: "/admin" });
       }
-    } catch {
-      toast.error("Failed to save article. Please try again.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg === "SESSION_EXPIRED") {
+        clearStoredToken();
+        toast.error("Your session has expired. Please log in again.");
+        navigate({ to: "/admin/login" });
+      } else {
+        toast.error("Failed to save article. Please try again.");
+        console.error("[handleSave] error:", err);
+      }
     }
   };
 

@@ -1,6 +1,16 @@
+import { clearStoredToken, getStoredToken } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Menu, Moon, Settings, Sun, Wrench, X } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  BookOpen,
+  LogOut,
+  Menu,
+  Moon,
+  Settings,
+  Sun,
+  Wrench,
+  X,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
@@ -13,6 +23,10 @@ export function Layout({ children }: LayoutProps) {
   const [scrolled, setScrolled] = useState(false);
   const { theme, setTheme } = useTheme();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+
+  const token = getStoredToken();
+  const isAdminArea = pathname.startsWith("/admin");
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 8);
@@ -27,6 +41,11 @@ export function Layout({ children }: LayoutProps) {
   }
 
   const isDark = theme === "dark";
+
+  const handleLogout = () => {
+    clearStoredToken();
+    navigate({ to: "/admin/login" });
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -104,6 +123,25 @@ export function Layout({ children }: LayoutProps) {
 
             {/* Right Actions */}
             <div className="flex items-center gap-2">
+              {/* Admin area indicator + logout */}
+              {isAdminArea && token && (
+                <div className="hidden sm:flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-sm font-medium">
+                    Logged in as admin
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    data-ocid="header.admin.logout_button"
+                    aria-label="Log out"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-sm border border-border transition-smooth"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Logout
+                  </button>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => setTheme(isDark ? "light" : "dark")}
@@ -118,14 +156,16 @@ export function Layout({ children }: LayoutProps) {
                 )}
               </button>
 
-              <Link
-                to="/admin"
-                data-ocid="header.admin.link"
-                aria-label="Admin"
-                className="hidden sm:flex items-center justify-center w-9 h-9 rounded-sm border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-smooth"
-              >
-                <Settings className="w-4 h-4" />
-              </Link>
+              {!isAdminArea && (
+                <Link
+                  to="/admin"
+                  data-ocid="header.admin.link"
+                  aria-label="Admin"
+                  className="hidden sm:flex items-center justify-center w-9 h-9 rounded-sm border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-smooth"
+                >
+                  <Settings className="w-4 h-4" />
+                </Link>
+              )}
 
               <button
                 type="button"
@@ -189,14 +229,27 @@ export function Layout({ children }: LayoutProps) {
               <Wrench className="w-4 h-4" />
               Tools
             </Link>
-            <Link
-              to="/admin"
-              data-ocid="header.mobile.admin.link"
-              className="flex items-center gap-2 w-full px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-sm transition-smooth"
-            >
-              <Settings className="w-4 h-4" />
-              Admin
-            </Link>
+
+            {isAdminArea && token ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                data-ocid="header.mobile.logout_button"
+                className="flex items-center gap-2 w-full px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted rounded-sm transition-smooth"
+              >
+                <LogOut className="w-4 h-4" />
+                Logout
+              </button>
+            ) : (
+              <Link
+                to="/admin"
+                data-ocid="header.mobile.admin.link"
+                className="flex items-center gap-2 w-full px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-sm transition-smooth"
+              >
+                <Settings className="w-4 h-4" />
+                Admin
+              </Link>
+            )}
           </div>
         )}
       </header>

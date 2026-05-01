@@ -1,4 +1,6 @@
 import { createActor } from "@/backend";
+import { ExternalBlob } from "@/backend";
+import { getStoredToken } from "@/hooks/useAuth";
 import type {
   Article,
   ArticleListResult,
@@ -7,12 +9,56 @@ import type {
   UpdateArticleInput,
 } from "@/types";
 import { ArticleStatus, Category, SortBy } from "@/types";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-function useBackend() {
-  return useActor(createActor);
+// ---------------------------------------------------------------------------
+// Actor factory — no II provider required
+// ---------------------------------------------------------------------------
+
+function getCanisterId(): string | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const env = (import.meta as any).env;
+    const fromVite = env?.VITE_BACKEND_CANISTER_ID ?? env?.CANISTER_ID_BACKEND;
+    if (
+      fromVite &&
+      typeof fromVite === "string" &&
+      fromVite !== "undefined" &&
+      fromVite.length > 0
+    ) {
+      return fromVite;
+    }
+  } catch {
+    /* ignore */
+  }
+  try {
+    // @ts-expect-error — global injected by the platform
+    const cfg = window.__caffeine_env ?? {};
+    const cid = cfg.backend_canister_id ?? "";
+    if (cid.length > 0 && cid !== "undefined") return cid;
+  } catch {
+    /* ignore */
+  }
+  return null;
 }
+
+// No-op file handlers — this app does not use object storage
+const noopUpload = async (_file: ExternalBlob): Promise<Uint8Array> =>
+  new Uint8Array();
+const noopDownload = async (_bytes: Uint8Array): Promise<ExternalBlob> =>
+  ExternalBlob.fromURL("");
+
+// Create actor once at module level — synchronous, no React hook needed
+const canisterId = getCanisterId();
+const actor = canisterId
+  ? (() => {
+      try {
+        return createActor(canisterId, noopUpload, noopDownload);
+      } catch {
+        return null;
+      }
+    })()
+  : null;
 
 // ---------------------------------------------------------------------------
 // Sample data — shown when the backend actor is unavailable (dev / preview)
@@ -150,19 +196,16 @@ function sampleListResult(
 // ---------------------------------------------------------------------------
 
 export function useLatestArticles(n = 6) {
-  const { actor, isFetching } = useBackend();
   return useQuery<Article[]>({
     queryKey: ["articles", "latest", n],
     queryFn: async () => {
       if (!actor) return SAMPLE_ARTICLES.slice(0, n);
       return actor.getLatestArticles(BigInt(n));
     },
-    enabled: !isFetching,
   });
 }
 
 export function usePopularArticles(n = 6) {
-  const { actor, isFetching } = useBackend();
   return useQuery<Article[]>({
     queryKey: ["articles", "popular", n],
     queryFn: async () => {
@@ -173,14 +216,12 @@ export function usePopularArticles(n = 6) {
       }
       return actor.getPopularArticles(BigInt(n));
     },
-    enabled: !isFetching,
   });
 }
 
 export function useListArticles(
   filter: Partial<ListArticlesFilter> & { page?: number; pageSize?: number },
 ) {
-  const { actor, isFetching } = useBackend();
   const page = filter.page ?? 0;
   const pageSize = filter.pageSize ?? 12;
   const fullFilter: ListArticlesFilter = {
@@ -206,12 +247,10 @@ export function useListArticles(
       }
       return actor.listArticles(fullFilter);
     },
-    enabled: !isFetching,
   });
 }
 
 export function useSearchArticles(query: string) {
-  const { actor, isFetching } = useBackend();
   return useQuery<Article[]>({
     queryKey: ["articles", "search", query],
     queryFn: async () => {
@@ -227,12 +266,11 @@ export function useSearchArticles(query: string) {
       }
       return actor.searchArticles(query.trim());
     },
-    enabled: !isFetching && query.trim().length > 1,
+    enabled: query.trim().length > 1,
   });
 }
 
 export function useArticleBySlug(slug: string) {
-  const { actor, isFetching } = useBackend();
   return useQuery<Article | null>({
     queryKey: ["articles", "slug", slug],
     queryFn: async () => {
@@ -242,12 +280,11 @@ export function useArticleBySlug(slug: string) {
       }
       return actor.getArticleBySlug(slug);
     },
-    enabled: !isFetching && !!slug,
+    enabled: !!slug,
   });
 }
 
 export function useArticle(id: bigint | undefined) {
-  const { actor, isFetching } = useBackend();
   return useQuery<Article | null>({
     queryKey: ["articles", "id", id?.toString()],
     queryFn: async () => {
@@ -257,12 +294,11 @@ export function useArticle(id: bigint | undefined) {
       }
       return actor.getArticle(id);
     },
-    enabled: !isFetching && id !== undefined,
+    enabled: id !== undefined,
   });
 }
 
 export function useIncrementViewCount() {
-  const { actor } = useBackend();
   return useMutation({
     mutationFn: async (id: bigint) => {
       if (!actor) return;
@@ -272,12 +308,19 @@ export function useIncrementViewCount() {
 }
 
 export function useCreateArticle() {
-  const { actor } = useBackend();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: CreateArticleInput) => {
-      if (!actor) throw new Error("Actor not ready");
-      return actor.createArticle(input);
+      if (!actor) throw new Error("Backend not available");
+      const token = getStoredToken();
+      console.log(
+        "[useCreateArticle] token prefix:",
+        token?.slice(0, 8) ?? "null",
+      );
+      if (!token) throw new Error("SESSION_EXPIRED");
+      const valid = await actor.adminVerifyToken(token);
+      if (!valid) throw new Error("SESSION_EXPIRED");
+      return actor.createArticle(token, input);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["articles"] });
@@ -286,12 +329,21 @@ export function useCreateArticle() {
 }
 
 export function useUpdateArticle() {
-  const { actor } = useBackend();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: UpdateArticleInput) => {
-      if (!actor) throw new Error("Actor not ready");
-      return actor.updateArticle(input);
+      if (!actor) throw new Error("Backend not available");
+      const token = getStoredToken();
+      console.log(
+        "[useUpdateArticle] token prefix:",
+        token?.slice(0, 8) ?? "null",
+        "id:",
+        input.id.toString(),
+      );
+      if (!token) throw new Error("SESSION_EXPIRED");
+      const valid = await actor.adminVerifyToken(token);
+      if (!valid) throw new Error("SESSION_EXPIRED");
+      return actor.updateArticle(token, input);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["articles"] });
@@ -300,12 +352,21 @@ export function useUpdateArticle() {
 }
 
 export function useDeleteArticle() {
-  const { actor } = useBackend();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: bigint) => {
-      if (!actor) throw new Error("Actor not ready");
-      return actor.deleteArticle(id);
+      if (!actor) throw new Error("Backend not available");
+      const token = getStoredToken();
+      console.log(
+        "[useDeleteArticle] token prefix:",
+        token?.slice(0, 8) ?? "null",
+        "id:",
+        id.toString(),
+      );
+      if (!token) throw new Error("SESSION_EXPIRED");
+      const valid = await actor.adminVerifyToken(token);
+      if (!valid) throw new Error("SESSION_EXPIRED");
+      return actor.deleteArticle(token, id);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["articles"] });

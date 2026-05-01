@@ -1,15 +1,16 @@
-import Array "mo:core/Array";
-import Iter "mo:core/Iter";
 import List "mo:core/List";
 import Map "mo:core/Map";
+import Text "mo:core/Text";
 import Time "mo:core/Time";
 import AccessControl "mo:caffeineai-authorization/access-control";
 import MixinAuthorization "mo:caffeineai-authorization/MixinAuthorization";
 import MixinObjectStorage "mo:caffeineai-object-storage/Mixin";
 import ArticleLib "lib/articles";
 import ArticleTypes "types/articles";
+import AuthLib "lib/auth";
 import Common "types/common";
 import ArticlesMixin "mixins/articles-api";
+import AuthMixin "mixins/auth-api";
 
 actor {
   // ── Authorization state ─────────────────────────────────────────────────────
@@ -18,6 +19,26 @@ actor {
 
   // ── Object storage ──────────────────────────────────────────────────────────
   include MixinObjectStorage();
+
+  // ── Admin credentials (changeable by redeploying) ───────────────────────────
+  let adminUsername = { var value : Text = AuthLib.DEFAULT_ADMIN_USERNAME };
+  let adminPasswordHash = { var value : Text = AuthLib.DEFAULT_ADMIN_PASSWORD_HASH };
+
+  // ── Session token store (Text -> Bool, true = active) ───────────────────────
+  // sessionsEntries persists tokens across canister upgrades/redeployments.
+  var sessionsEntries : [(Text, Bool)] = [];
+  let sessions = Map.fromArray(sessionsEntries);
+
+  // Persist sessions across upgrades
+  system func preupgrade() {
+    sessionsEntries := sessions.toArray();
+  };
+  system func postupgrade() {
+    sessionsEntries := [];
+  };
+
+  // ── Auth API ────────────────────────────────────────────────────────────────
+  include AuthMixin(adminUsername, adminPasswordHash, sessions);
 
   // ── Article state ───────────────────────────────────────────────────────────
   let articles = List.empty<ArticleTypes.ArticleInternal>();
@@ -40,5 +61,5 @@ actor {
   };
 
   // ── Articles API ────────────────────────────────────────────────────────────
-  include ArticlesMixin(accessControlState, articles, articlesById, nextArticleId);
+  include ArticlesMixin(accessControlState, sessions, articles, articlesById, nextArticleId);
 };

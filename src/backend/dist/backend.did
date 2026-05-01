@@ -106,18 +106,25 @@ service : {
    (_ImmutableObjectStorageRefillResult);
   _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
   _initializeAccessControl: () -> ();
+  adminLogin: (username: text, passwordHash: text) ->
+   (variant {
+      err: text;
+      ok: text;
+    });
+  adminLogout: (token: text) -> ();
+  adminVerifyToken: (token: text) -> (bool) query;
   assignCallerUserRole: (user: principal, role: UserRole) -> ();
-  createArticle: (input: CreateArticleInput) -> (ArticleId);
-  deleteArticle: (id: ArticleId) -> ();
+  createArticle: (token: opt text, input: CreateArticleInput) -> (ArticleId);
+  deleteArticle: (token: opt text, id: ArticleId) -> ();
   getArticle: (id: ArticleId) -> (opt Article) query;
   getArticleBySlug: (slug: text) -> (opt Article) query;
   getCallerUserRole: () -> (UserRole) query;
   getLatestArticles: (n: nat) -> (vec Article) query;
   getPopularArticles: (n: nat) -> (vec Article) query;
   incrementViewCount: (id: ArticleId) -> ();
-  isAdmin: () -> (bool) query;
+  isAdmin: (token: opt text) -> (bool) query;
   isCallerAdmin: () -> (bool) query;
   listArticles: (filter: ListArticlesFilter) -> (ArticleListResult) query;
   searchArticles: (searchTerm: text) -> (vec Article) query;
-  updateArticle: (input: UpdateArticleInput) -> ();
+  updateArticle: (token: opt text, input: UpdateArticleInput) -> ();
 }

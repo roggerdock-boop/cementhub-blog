@@ -4,11 +4,13 @@ import Runtime "mo:core/Runtime";
 import Time "mo:core/Time";
 import AccessControl "mo:caffeineai-authorization/access-control";
 import ArticleLib "../lib/articles";
+import AuthLib "../lib/auth";
 import ArticleTypes "../types/articles";
 import Common "../types/common";
 
 mixin (
   accessControlState : AccessControl.AccessControlState,
+  sessions : Map.Map<Text, Bool>,
   articles : List.List<ArticleTypes.ArticleInternal>,
   articlesById : Map.Map<Common.ArticleId, ArticleTypes.ArticleInternal>,
   nextArticleId : { var value : Nat },
@@ -48,8 +50,9 @@ mixin (
 
   // ── Admin write endpoints ───────────────────────────────────────────────────
 
-  public shared ({ caller }) func createArticle(input : ArticleTypes.CreateArticleInput) : async Common.ArticleId {
-    if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
+  public shared ({ caller }) func createArticle(token : ?Text, input : ArticleTypes.CreateArticleInput) : async Common.ArticleId {
+    let tokenValid = switch (token) { case (?t) AuthLib.isValidToken(sessions, t); case null false };
+    if (not tokenValid and not AccessControl.hasPermission(accessControlState, caller, #admin)) {
       Runtime.trap("Unauthorized: Only admins can create articles");
     };
     let id = nextArticleId.value;
@@ -61,8 +64,9 @@ mixin (
     id;
   };
 
-  public shared ({ caller }) func updateArticle(input : ArticleTypes.UpdateArticleInput) : async () {
-    if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
+  public shared ({ caller }) func updateArticle(token : ?Text, input : ArticleTypes.UpdateArticleInput) : async () {
+    let tokenValid = switch (token) { case (?t) AuthLib.isValidToken(sessions, t); case null false };
+    if (not tokenValid and not AccessControl.hasPermission(accessControlState, caller, #admin)) {
       Runtime.trap("Unauthorized: Only admins can update articles");
     };
     let now = Time.now();
@@ -74,8 +78,9 @@ mixin (
     };
   };
 
-  public shared ({ caller }) func deleteArticle(id : Common.ArticleId) : async () {
-    if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
+  public shared ({ caller }) func deleteArticle(token : ?Text, id : Common.ArticleId) : async () {
+    let tokenValid = switch (token) { case (?t) AuthLib.isValidToken(sessions, t); case null false };
+    if (not tokenValid and not AccessControl.hasPermission(accessControlState, caller, #admin)) {
       Runtime.trap("Unauthorized: Only admins can delete articles");
     };
     articlesById.remove(id);
@@ -87,7 +92,12 @@ mixin (
 
   // ── Auth helpers ────────────────────────────────────────────────────────────
 
-  public query ({ caller }) func isAdmin() : async Bool {
-    AccessControl.isAdmin(accessControlState, caller);
+  /// Returns true if the caller has admin principal OR if the provided token is valid.
+  public query ({ caller }) func isAdmin(token : ?Text) : async Bool {
+    if (AccessControl.isAdmin(accessControlState, caller)) return true;
+    switch (token) {
+      case (?t) AuthLib.isValidToken(sessions, t);
+      case null false;
+    };
   };
 };

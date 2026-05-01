@@ -183,20 +183,29 @@ export interface backendInterface {
     _immutableObjectStorageRefillCashier(refillInformation: _ImmutableObjectStorageRefillInformation | null): Promise<_ImmutableObjectStorageRefillResult>;
     _immutableObjectStorageUpdateGatewayPrincipals(): Promise<void>;
     _initializeAccessControl(): Promise<void>;
+    adminLogin(username: string, passwordHash: string): Promise<{
+        __kind__: "ok";
+        ok: string;
+    } | {
+        __kind__: "err";
+        err: string;
+    }>;
+    adminLogout(token: string): Promise<void>;
+    adminVerifyToken(token: string): Promise<boolean>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
-    createArticle(input: CreateArticleInput): Promise<ArticleId>;
-    deleteArticle(id: ArticleId): Promise<void>;
+    createArticle(token: string | null, input: CreateArticleInput): Promise<ArticleId>;
+    deleteArticle(token: string | null, id: ArticleId): Promise<void>;
     getArticle(id: ArticleId): Promise<Article | null>;
     getArticleBySlug(slug: string): Promise<Article | null>;
     getCallerUserRole(): Promise<UserRole>;
     getLatestArticles(n: bigint): Promise<Array<Article>>;
     getPopularArticles(n: bigint): Promise<Array<Article>>;
     incrementViewCount(id: ArticleId): Promise<void>;
-    isAdmin(): Promise<boolean>;
+    isAdmin(token: string | null): Promise<boolean>;
     isCallerAdmin(): Promise<boolean>;
     listArticles(filter: ListArticlesFilter): Promise<ArticleListResult>;
     searchArticles(searchTerm: string): Promise<Array<Article>>;
-    updateArticle(input: UpdateArticleInput): Promise<void>;
+    updateArticle(token: string | null, input: UpdateArticleInput): Promise<void>;
 }
 import type { Article as _Article, ArticleId as _ArticleId, ArticleListResult as _ArticleListResult, ArticleStatus as _ArticleStatus, Category as _Category, CreateArticleInput as _CreateArticleInput, ListArticlesFilter as _ListArticlesFilter, SortBy as _SortBy, Timestamp as _Timestamp, UpdateArticleInput as _UpdateArticleInput, UserRole as _UserRole, _ImmutableObjectStorageRefillInformation as __ImmutableObjectStorageRefillInformation, _ImmutableObjectStorageRefillResult as __ImmutableObjectStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
@@ -299,45 +308,93 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async adminLogin(arg0: string, arg1: string): Promise<{
+        __kind__: "ok";
+        ok: string;
+    } | {
+        __kind__: "err";
+        err: string;
+    }> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminLogin(arg0, arg1);
+                return from_candid_variant_n8(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminLogin(arg0, arg1);
+            return from_candid_variant_n8(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async adminLogout(arg0: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminLogout(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminLogout(arg0);
+            return result;
+        }
+    }
+    async adminVerifyToken(arg0: string): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminVerifyToken(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminVerifyToken(arg0);
+            return result;
+        }
+    }
     async assignCallerUserRole(arg0: Principal, arg1: UserRole): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n8(this._uploadFile, this._downloadFile, arg1));
+                const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n9(this._uploadFile, this._downloadFile, arg1));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n8(this._uploadFile, this._downloadFile, arg1));
+            const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n9(this._uploadFile, this._downloadFile, arg1));
             return result;
         }
     }
-    async createArticle(arg0: CreateArticleInput): Promise<ArticleId> {
+    async createArticle(arg0: string | null, arg1: CreateArticleInput): Promise<ArticleId> {
         if (this.processError) {
             try {
-                const result = await this.actor.createArticle(to_candid_CreateArticleInput_n10(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.createArticle(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0), to_candid_CreateArticleInput_n12(this._uploadFile, this._downloadFile, arg1));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.createArticle(to_candid_CreateArticleInput_n10(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.createArticle(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0), to_candid_CreateArticleInput_n12(this._uploadFile, this._downloadFile, arg1));
             return result;
         }
     }
-    async deleteArticle(arg0: ArticleId): Promise<void> {
+    async deleteArticle(arg0: string | null, arg1: ArticleId): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.deleteArticle(arg0);
+                const result = await this.actor.deleteArticle(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0), arg1);
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.deleteArticle(arg0);
+            const result = await this.actor.deleteArticle(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0), arg1);
             return result;
         }
     }
@@ -345,70 +402,70 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getArticle(arg0);
-                return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n18(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getArticle(arg0);
-            return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n18(this._uploadFile, this._downloadFile, result);
         }
     }
     async getArticleBySlug(arg0: string): Promise<Article | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getArticleBySlug(arg0);
-                return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n18(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getArticleBySlug(arg0);
-            return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n18(this._uploadFile, this._downloadFile, result);
         }
     }
     async getCallerUserRole(): Promise<UserRole> {
         if (this.processError) {
             try {
                 const result = await this.actor.getCallerUserRole();
-                return from_candid_UserRole_n24(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserRole_n26(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getCallerUserRole();
-            return from_candid_UserRole_n24(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserRole_n26(this._uploadFile, this._downloadFile, result);
         }
     }
     async getLatestArticles(arg0: bigint): Promise<Array<Article>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getLatestArticles(arg0);
-                return from_candid_vec_n26(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n28(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getLatestArticles(arg0);
-            return from_candid_vec_n26(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n28(this._uploadFile, this._downloadFile, result);
         }
     }
     async getPopularArticles(arg0: bigint): Promise<Array<Article>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getPopularArticles(arg0);
-                return from_candid_vec_n26(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n28(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getPopularArticles(arg0);
-            return from_candid_vec_n26(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n28(this._uploadFile, this._downloadFile, result);
         }
     }
     async incrementViewCount(arg0: ArticleId): Promise<void> {
@@ -425,17 +482,17 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async isAdmin(): Promise<boolean> {
+    async isAdmin(arg0: string | null): Promise<boolean> {
         if (this.processError) {
             try {
-                const result = await this.actor.isAdmin();
+                const result = await this.actor.isAdmin(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.isAdmin();
+            const result = await this.actor.isAdmin(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0));
             return result;
         }
     }
@@ -456,68 +513,68 @@ export class Backend implements backendInterface {
     async listArticles(arg0: ListArticlesFilter): Promise<ArticleListResult> {
         if (this.processError) {
             try {
-                const result = await this.actor.listArticles(to_candid_ListArticlesFilter_n27(this._uploadFile, this._downloadFile, arg0));
-                return from_candid_ArticleListResult_n31(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.listArticles(to_candid_ListArticlesFilter_n29(this._uploadFile, this._downloadFile, arg0));
+                return from_candid_ArticleListResult_n33(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.listArticles(to_candid_ListArticlesFilter_n27(this._uploadFile, this._downloadFile, arg0));
-            return from_candid_ArticleListResult_n31(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.listArticles(to_candid_ListArticlesFilter_n29(this._uploadFile, this._downloadFile, arg0));
+            return from_candid_ArticleListResult_n33(this._uploadFile, this._downloadFile, result);
         }
     }
     async searchArticles(arg0: string): Promise<Array<Article>> {
         if (this.processError) {
             try {
                 const result = await this.actor.searchArticles(arg0);
-                return from_candid_vec_n26(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n28(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.searchArticles(arg0);
-            return from_candid_vec_n26(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n28(this._uploadFile, this._downloadFile, result);
         }
     }
-    async updateArticle(arg0: UpdateArticleInput): Promise<void> {
+    async updateArticle(arg0: string | null, arg1: UpdateArticleInput): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.updateArticle(to_candid_UpdateArticleInput_n33(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.updateArticle(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0), to_candid_UpdateArticleInput_n35(this._uploadFile, this._downloadFile, arg1));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.updateArticle(to_candid_UpdateArticleInput_n33(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.updateArticle(to_candid_opt_n11(this._uploadFile, this._downloadFile, arg0), to_candid_UpdateArticleInput_n35(this._uploadFile, this._downloadFile, arg1));
             return result;
         }
     }
 }
-function from_candid_ArticleListResult_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ArticleListResult): ArticleListResult {
-    return from_candid_record_n32(_uploadFile, _downloadFile, value);
+function from_candid_ArticleListResult_n33(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ArticleListResult): ArticleListResult {
+    return from_candid_record_n34(_uploadFile, _downloadFile, value);
 }
-function from_candid_ArticleStatus_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ArticleStatus): ArticleStatus {
-    return from_candid_variant_n20(_uploadFile, _downloadFile, value);
+function from_candid_ArticleStatus_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ArticleStatus): ArticleStatus {
+    return from_candid_variant_n22(_uploadFile, _downloadFile, value);
 }
-function from_candid_Article_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Article): Article {
-    return from_candid_record_n18(_uploadFile, _downloadFile, value);
+function from_candid_Article_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Article): Article {
+    return from_candid_record_n20(_uploadFile, _downloadFile, value);
 }
-function from_candid_Category_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Category): Category {
-    return from_candid_variant_n23(_uploadFile, _downloadFile, value);
-}
-function from_candid_UserRole_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
+function from_candid_Category_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Category): Category {
     return from_candid_variant_n25(_uploadFile, _downloadFile, value);
+}
+function from_candid_UserRole_n26(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
+    return from_candid_variant_n27(_uploadFile, _downloadFile, value);
 }
 function from_candid__ImmutableObjectStorageRefillResult_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: __ImmutableObjectStorageRefillResult): _ImmutableObjectStorageRefillResult {
     return from_candid_record_n5(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Article]): Article | null {
-    return value.length === 0 ? null : from_candid_Article_n17(_uploadFile, _downloadFile, value[0]);
+function from_candid_opt_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Article]): Article | null {
+    return value.length === 0 ? null : from_candid_Article_n19(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_opt_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
+function from_candid_opt_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
     return value.length === 0 ? null : value[0];
 }
 function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {
@@ -526,7 +583,7 @@ function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Ar
 function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [bigint]): bigint | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_record_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: _ArticleId;
     metaDescription: string;
     status: _ArticleStatus;
@@ -558,7 +615,7 @@ function from_candid_record_n18(_uploadFile: (file: ExternalBlob) => Promise<Uin
     return {
         id: value.id,
         metaDescription: value.metaDescription,
-        status: from_candid_ArticleStatus_n19(_uploadFile, _downloadFile, value.status),
+        status: from_candid_ArticleStatus_n21(_uploadFile, _downloadFile, value.status),
         title: value.title,
         content: value.content,
         publishDate: value.publishDate,
@@ -566,12 +623,12 @@ function from_candid_record_n18(_uploadFile: (file: ExternalBlob) => Promise<Uin
         authorName: value.authorName,
         lastUpdated: value.lastUpdated,
         viewCount: value.viewCount,
-        featuredImageUrl: record_opt_to_undefined(from_candid_opt_n21(_uploadFile, _downloadFile, value.featuredImageUrl)),
+        featuredImageUrl: record_opt_to_undefined(from_candid_opt_n23(_uploadFile, _downloadFile, value.featuredImageUrl)),
         excerpt: value.excerpt,
-        category: from_candid_Category_n22(_uploadFile, _downloadFile, value.category)
+        category: from_candid_Category_n24(_uploadFile, _downloadFile, value.category)
     };
 }
-function from_candid_record_n32(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n34(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     total: bigint;
     articles: Array<_Article>;
     page: bigint;
@@ -584,7 +641,7 @@ function from_candid_record_n32(_uploadFile: (file: ExternalBlob) => Promise<Uin
 } {
     return {
         total: value.total,
-        articles: from_candid_vec_n26(_uploadFile, _downloadFile, value.articles),
+        articles: from_candid_vec_n28(_uploadFile, _downloadFile, value.articles),
         page: value.page,
         pageSize: value.pageSize
     };
@@ -601,14 +658,14 @@ function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint
         topped_up_amount: record_opt_to_undefined(from_candid_opt_n7(_uploadFile, _downloadFile, value.topped_up_amount))
     };
 }
-function from_candid_variant_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     published: null;
 } | {
     draft: null;
 }): ArticleStatus {
     return "published" in value ? ArticleStatus.published : "draft" in value ? ArticleStatus.draft : value;
 }
-function from_candid_variant_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     AFR: null;
 } | {
     EnergyOptimization: null;
@@ -621,7 +678,7 @@ function from_candid_variant_n23(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): Category {
     return "AFR" in value ? Category.AFR : "EnergyOptimization" in value ? Category.EnergyOptimization : "Kiln" in value ? Category.Kiln : "CementMill" in value ? Category.CementMill : "RawMill" in value ? Category.RawMill : value;
 }
-function from_candid_variant_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     admin: null;
 } | {
     user: null;
@@ -630,29 +687,48 @@ function from_candid_variant_n25(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): UserRole {
     return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
 }
-function from_candid_vec_n26(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Article>): Array<Article> {
-    return value.map((x)=>from_candid_Article_n17(_uploadFile, _downloadFile, x));
+function from_candid_variant_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: string;
+} | {
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: string;
+} | {
+    __kind__: "err";
+    err: string;
+} {
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
+    } : value;
 }
-function to_candid_ArticleStatus_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ArticleStatus): _ArticleStatus {
-    return to_candid_variant_n13(_uploadFile, _downloadFile, value);
+function from_candid_vec_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Article>): Array<Article> {
+    return value.map((x)=>from_candid_Article_n19(_uploadFile, _downloadFile, x));
 }
-function to_candid_Category_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Category): _Category {
+function to_candid_ArticleStatus_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ArticleStatus): _ArticleStatus {
     return to_candid_variant_n15(_uploadFile, _downloadFile, value);
 }
-function to_candid_CreateArticleInput_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: CreateArticleInput): _CreateArticleInput {
-    return to_candid_record_n11(_uploadFile, _downloadFile, value);
+function to_candid_Category_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Category): _Category {
+    return to_candid_variant_n17(_uploadFile, _downloadFile, value);
 }
-function to_candid_ListArticlesFilter_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ListArticlesFilter): _ListArticlesFilter {
-    return to_candid_record_n28(_uploadFile, _downloadFile, value);
+function to_candid_CreateArticleInput_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: CreateArticleInput): _CreateArticleInput {
+    return to_candid_record_n13(_uploadFile, _downloadFile, value);
 }
-function to_candid_SortBy_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: SortBy): _SortBy {
-    return to_candid_variant_n30(_uploadFile, _downloadFile, value);
+function to_candid_ListArticlesFilter_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ListArticlesFilter): _ListArticlesFilter {
+    return to_candid_record_n30(_uploadFile, _downloadFile, value);
 }
-function to_candid_UpdateArticleInput_n33(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UpdateArticleInput): _UpdateArticleInput {
-    return to_candid_record_n34(_uploadFile, _downloadFile, value);
+function to_candid_SortBy_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: SortBy): _SortBy {
+    return to_candid_variant_n32(_uploadFile, _downloadFile, value);
 }
-function to_candid_UserRole_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
-    return to_candid_variant_n9(_uploadFile, _downloadFile, value);
+function to_candid_UpdateArticleInput_n35(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UpdateArticleInput): _UpdateArticleInput {
+    return to_candid_record_n36(_uploadFile, _downloadFile, value);
+}
+function to_candid_UserRole_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
+    return to_candid_variant_n10(_uploadFile, _downloadFile, value);
 }
 function to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ImmutableObjectStorageRefillInformation): __ImmutableObjectStorageRefillInformation {
     return to_candid_record_n3(_uploadFile, _downloadFile, value);
@@ -660,7 +736,10 @@ function to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile: (fil
 function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ImmutableObjectStorageRefillInformation | null): [] | [__ImmutableObjectStorageRefillInformation] {
     return value === null ? candid_none() : candid_some(to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
 }
-function to_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function to_candid_opt_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
+    return value === null ? candid_none() : candid_some(value);
+}
+function to_candid_record_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     metaDescription: string;
     status: ArticleStatus;
     title: string;
@@ -685,7 +764,7 @@ function to_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8
 } {
     return {
         metaDescription: value.metaDescription,
-        status: to_candid_ArticleStatus_n12(_uploadFile, _downloadFile, value.status),
+        status: to_candid_ArticleStatus_n14(_uploadFile, _downloadFile, value.status),
         title: value.title,
         content: value.content,
         publishDate: value.publishDate,
@@ -693,10 +772,19 @@ function to_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8
         authorName: value.authorName,
         featuredImageUrl: value.featuredImageUrl ? candid_some(value.featuredImageUrl) : candid_none(),
         excerpt: value.excerpt,
-        category: to_candid_Category_n14(_uploadFile, _downloadFile, value.category)
+        category: to_candid_Category_n16(_uploadFile, _downloadFile, value.category)
     };
 }
-function to_candid_record_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    proposed_top_up_amount?: bigint;
+}): {
+    proposed_top_up_amount: [] | [bigint];
+} {
+    return {
+        proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
+    };
+}
+function to_candid_record_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     status?: ArticleStatus;
     sortBy: SortBy;
     page: bigint;
@@ -710,23 +798,14 @@ function to_candid_record_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8
     category: [] | [_Category];
 } {
     return {
-        status: value.status ? candid_some(to_candid_ArticleStatus_n12(_uploadFile, _downloadFile, value.status)) : candid_none(),
-        sortBy: to_candid_SortBy_n29(_uploadFile, _downloadFile, value.sortBy),
+        status: value.status ? candid_some(to_candid_ArticleStatus_n14(_uploadFile, _downloadFile, value.status)) : candid_none(),
+        sortBy: to_candid_SortBy_n31(_uploadFile, _downloadFile, value.sortBy),
         page: value.page,
         pageSize: value.pageSize,
-        category: value.category ? candid_some(to_candid_Category_n14(_uploadFile, _downloadFile, value.category)) : candid_none()
+        category: value.category ? candid_some(to_candid_Category_n16(_uploadFile, _downloadFile, value.category)) : candid_none()
     };
 }
-function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    proposed_top_up_amount?: bigint;
-}): {
-    proposed_top_up_amount: [] | [bigint];
-} {
-    return {
-        proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
-    };
-}
-function to_candid_record_n34(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function to_candid_record_n36(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: ArticleId;
     metaDescription: string;
     status: ArticleStatus;
@@ -754,7 +833,7 @@ function to_candid_record_n34(_uploadFile: (file: ExternalBlob) => Promise<Uint8
     return {
         id: value.id,
         metaDescription: value.metaDescription,
-        status: to_candid_ArticleStatus_n12(_uploadFile, _downloadFile, value.status),
+        status: to_candid_ArticleStatus_n14(_uploadFile, _downloadFile, value.status),
         title: value.title,
         content: value.content,
         publishDate: value.publishDate,
@@ -762,10 +841,25 @@ function to_candid_record_n34(_uploadFile: (file: ExternalBlob) => Promise<Uint8
         authorName: value.authorName,
         featuredImageUrl: value.featuredImageUrl ? candid_some(value.featuredImageUrl) : candid_none(),
         excerpt: value.excerpt,
-        category: to_candid_Category_n14(_uploadFile, _downloadFile, value.category)
+        category: to_candid_Category_n16(_uploadFile, _downloadFile, value.category)
     };
 }
-function to_candid_variant_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ArticleStatus): {
+function to_candid_variant_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): {
+    admin: null;
+} | {
+    user: null;
+} | {
+    guest: null;
+} {
+    return value == UserRole.admin ? {
+        admin: null
+    } : value == UserRole.user ? {
+        user: null
+    } : value == UserRole.guest ? {
+        guest: null
+    } : value;
+}
+function to_candid_variant_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ArticleStatus): {
     published: null;
 } | {
     draft: null;
@@ -776,7 +870,7 @@ function to_candid_variant_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint
         draft: null
     } : value;
 }
-function to_candid_variant_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Category): {
+function to_candid_variant_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Category): {
     AFR: null;
 } | {
     EnergyOptimization: null;
@@ -799,7 +893,7 @@ function to_candid_variant_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint
         RawMill: null
     } : value;
 }
-function to_candid_variant_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: SortBy): {
+function to_candid_variant_n32(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: SortBy): {
     date: null;
 } | {
     viewCount: null;
@@ -808,21 +902,6 @@ function to_candid_variant_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint
         date: null
     } : value == SortBy.viewCount ? {
         viewCount: null
-    } : value;
-}
-function to_candid_variant_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): {
-    admin: null;
-} | {
-    user: null;
-} | {
-    guest: null;
-} {
-    return value == UserRole.admin ? {
-        admin: null
-    } : value == UserRole.user ? {
-        user: null
-    } : value == UserRole.guest ? {
-        guest: null
     } : value;
 }
 export interface CreateActorOptions {

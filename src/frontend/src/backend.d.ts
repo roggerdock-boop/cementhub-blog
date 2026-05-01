@@ -83,18 +83,27 @@ export enum UserRole {
     guest = "guest"
 }
 export interface backendInterface {
+    adminLogin(username: string, passwordHash: string): Promise<{
+        __kind__: "ok";
+        ok: string;
+    } | {
+        __kind__: "err";
+        err: string;
+    }>;
+    adminLogout(token: string): Promise<void>;
+    adminVerifyToken(token: string): Promise<boolean>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
-    createArticle(input: CreateArticleInput): Promise<ArticleId>;
-    deleteArticle(id: ArticleId): Promise<void>;
+    createArticle(token: string | null, input: CreateArticleInput): Promise<ArticleId>;
+    deleteArticle(token: string | null, id: ArticleId): Promise<void>;
     getArticle(id: ArticleId): Promise<Article | null>;
     getArticleBySlug(slug: string): Promise<Article | null>;
     getCallerUserRole(): Promise<UserRole>;
     getLatestArticles(n: bigint): Promise<Array<Article>>;
     getPopularArticles(n: bigint): Promise<Array<Article>>;
     incrementViewCount(id: ArticleId): Promise<void>;
-    isAdmin(): Promise<boolean>;
+    isAdmin(token: string | null): Promise<boolean>;
     isCallerAdmin(): Promise<boolean>;
     listArticles(filter: ListArticlesFilter): Promise<ArticleListResult>;
     searchArticles(searchTerm: string): Promise<Array<Article>>;
-    updateArticle(input: UpdateArticleInput): Promise<void>;
+    updateArticle(token: string | null, input: UpdateArticleInput): Promise<void>;
 }

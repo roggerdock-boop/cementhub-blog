@@ -108,20 +108,27 @@ export interface _SERVICE {
   >,
   '_immutableObjectStorageUpdateGatewayPrincipals' : ActorMethod<[], undefined>,
   '_initializeAccessControl' : ActorMethod<[], undefined>,
+  'adminLogin' : ActorMethod<
+    [string, string],
+    { 'ok' : string } |
+      { 'err' : string }
+  >,
+  'adminLogout' : ActorMethod<[string], undefined>,
+  'adminVerifyToken' : ActorMethod<[string], boolean>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
-  'createArticle' : ActorMethod<[CreateArticleInput], ArticleId>,
-  'deleteArticle' : ActorMethod<[ArticleId], undefined>,
+  'createArticle' : ActorMethod<[[] | [string], CreateArticleInput], ArticleId>,
+  'deleteArticle' : ActorMethod<[[] | [string], ArticleId], undefined>,
   'getArticle' : ActorMethod<[ArticleId], [] | [Article]>,
   'getArticleBySlug' : ActorMethod<[string], [] | [Article]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
   'getLatestArticles' : ActorMethod<[bigint], Array<Article>>,
   'getPopularArticles' : ActorMethod<[bigint], Array<Article>>,
   'incrementViewCount' : ActorMethod<[ArticleId], undefined>,
-  'isAdmin' : ActorMethod<[], boolean>,
+  'isAdmin' : ActorMethod<[[] | [string]], boolean>,
   'isCallerAdmin' : ActorMethod<[], boolean>,
   'listArticles' : ActorMethod<[ListArticlesFilter], ArticleListResult>,
   'searchArticles' : ActorMethod<[string], Array<Article>>,
-  'updateArticle' : ActorMethod<[UpdateArticleInput], undefined>,
+  'updateArticle' : ActorMethod<[[] | [string], UpdateArticleInput], undefined>,
 }
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];

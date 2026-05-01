@@ -20,8 +20,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useDeleteArticle, useIsAdmin } from "@/hooks/useAdmin";
+import { useDeleteArticle } from "@/hooks/useAdmin";
 import { useListArticles } from "@/hooks/useArticles";
+import { clearStoredToken } from "@/hooks/useAuth";
 import { type Article, ArticleStatus } from "@/types";
 import { formatDate } from "@/types";
 import { useNavigate } from "@tanstack/react-router";
@@ -30,14 +31,12 @@ import {
   Edit,
   Eye,
   FileText,
-  LogIn,
   PenSquare,
   Plus,
-  ShieldOff,
   Trash2,
   TrendingUp,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 function StatCard({
@@ -79,7 +78,6 @@ function LoadingTable() {
 
 export default function AdminPage() {
   const navigate = useNavigate();
-  const { data: isAdmin, isLoading: adminLoading } = useIsAdmin();
   const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
   const deleteMutation = useDeleteArticle();
 
@@ -99,62 +97,21 @@ export default function AdminPage() {
   ).length;
   const totalViews = articles.reduce((sum, a) => sum + Number(a.viewCount), 0);
 
-  useEffect(() => {
-    if (!adminLoading && isAdmin === false) {
-      toast.info("Please log in as admin to access this area.");
-      navigate({ to: "/" });
-    }
-  }, [isAdmin, adminLoading, navigate]);
-
-  if (adminLoading) {
-    return (
-      <div
-        data-ocid="admin.loading_state"
-        className="max-w-7xl mx-auto px-4 py-16 flex flex-col items-center gap-4"
-      >
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-4 w-40" />
-      </div>
-    );
-  }
-
-  if (isAdmin === false) {
-    return (
-      <div
-        data-ocid="admin.error_state"
-        className="max-w-7xl mx-auto px-4 py-24 flex flex-col items-center gap-6 text-center"
-      >
-        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-destructive/10 text-destructive">
-          <ShieldOff className="w-8 h-8" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold font-display text-foreground mb-2">
-            Access Denied
-          </h1>
-          <p className="text-muted-foreground max-w-sm">
-            You don&apos;t have admin permissions. Log in with an authorized
-            Internet Identity to manage content.
-          </p>
-        </div>
-        <Button
-          variant="default"
-          data-ocid="admin.login.primary_button"
-          onClick={() => navigate({ to: "/" })}
-        >
-          <LogIn className="w-4 h-4 mr-2" />
-          Back to Home
-        </Button>
-      </div>
-    );
-  }
-
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
       toast.success(`"${deleteTarget.title}" deleted successfully.`);
-    } catch {
-      toast.error("Failed to delete article. Please try again.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg === "SESSION_EXPIRED") {
+        clearStoredToken();
+        toast.error("Your session has expired. Please log in again.");
+        navigate({ to: "/admin/login" });
+      } else {
+        toast.error("Failed to delete article. Please try again.");
+        console.error("[handleDelete] error:", err);
+      }
     } finally {
       setDeleteTarget(null);
     }
